@@ -54,16 +54,16 @@ export function estimateParameters(
 
   if (Math.abs(Sxx) < 1e-10) return { beta: betaFromHalfLife(24), R0: valid[0].R, r2: 0 }
 
-  const slope     = Sxy / Sxx
+  const slope = Sxy / Sxx
   const intercept = yMean - slope * xMean
 
   const beta = Math.max(-slope, 0.001)
-  const R0   = Math.min(Math.max(Math.exp(intercept), 0), 1)
+  const R0 = Math.min(Math.max(Math.exp(intercept), 0), 1)
 
   // Coeficiente de determinación R²
   const SStot = ys.reduce((acc, y) => acc + (y - yMean) ** 2, 0)
   const SSres = ys.reduce((acc, y, i) => acc + (y - (intercept + slope * xs[i])) ** 2, 0)
-  const r2    = SStot > 0 ? Math.max(0, 1 - SSres / SStot) : 0
+  const r2 = SStot > 0 ? Math.max(0, 1 - SSres / SStot) : 0
 
   return { beta, R0, r2 }
 }
@@ -127,7 +127,7 @@ export function autoBetaForZone(zone: Zone): { beta: number; r2: number } {
   // Pocas incidentes → zona estable → β pequeño (memoria larga)
   // Muchas incidentes → zona dinámica → β grande (responde rápido)
   const incidentRate = zone.incidents.length / 24  // incidentes por hora típico
-  const halfLife     = incidentRate > 0.5 ? 6 : incidentRate > 0.2 ? 12 : 24
+  const halfLife = incidentRate > 0.5 ? 6 : incidentRate > 0.2 ? 12 : 24
   return { beta: betaFromHalfLife(halfLife), r2: 0 }
 }
 
@@ -312,12 +312,12 @@ export function solveRK4(
       })
     }
 
-    const k1 = f(t,       R_rk4)
-    const k2 = f(t + h/2, R_rk4 + h/2 * k1)
-    const k3 = f(t + h/2, R_rk4 + h/2 * k2)
-    const k4 = f(t + h,   R_rk4 + h   * k3)
+    const k1 = f(t, R_rk4)
+    const k2 = f(t + h / 2, R_rk4 + h / 2 * k1)
+    const k3 = f(t + h / 2, R_rk4 + h / 2 * k2)
+    const k4 = f(t + h, R_rk4 + h * k3)
 
-    R_rk4 = Math.min(Math.max(R_rk4 + (h / 6) * (k1 + 2*k2 + 2*k3 + k4), 0), 1)
+    R_rk4 = Math.min(Math.max(R_rk4 + (h / 6) * (k1 + 2 * k2 + 2 * k3 + k4), 0), 1)
     t = Math.round((t + h) * 1000) / 1000
   }
 
@@ -335,7 +335,7 @@ export function compareMethodsFull(
 ): NumericalComparison[] {
   const results: NumericalComparison[] = []
   let rEuler = zone.R0
-  let rRK4   = zone.R0
+  let rRK4 = zone.R0
   let t = 0
 
   function f(t: number, R: number): number {
@@ -359,9 +359,9 @@ export function compareMethodsFull(
         t: Math.round(t * 10) / 10,
         analytic,
         euler: Math.min(Math.max(rEuler, 0), 1),
-        rk4:   Math.min(Math.max(rRK4, 0), 1),
+        rk4: Math.min(Math.max(rRK4, 0), 1),
         errorEuler: errEuler,
-        errorRK4:   errRK4
+        errorRK4: errRK4
       })
     }
 
@@ -369,11 +369,11 @@ export function compareMethodsFull(
     rEuler = Math.min(Math.max(rEuler + h * f(t, rEuler), 0), 1)
 
     // Avanzar RK4
-    const k1 = f(t,       rRK4)
-    const k2 = f(t + h/2, rRK4 + h/2 * k1)
-    const k3 = f(t + h/2, rRK4 + h/2 * k2)
-    const k4 = f(t + h,   rRK4 + h   * k3)
-    rRK4 = Math.min(Math.max(rRK4 + (h/6)*(k1+2*k2+2*k3+k4), 0), 1)
+    const k1 = f(t, rRK4)
+    const k2 = f(t + h / 2, rRK4 + h / 2 * k1)
+    const k3 = f(t + h / 2, rRK4 + h / 2 * k2)
+    const k4 = f(t + h, rRK4 + h * k3)
+    rRK4 = Math.min(Math.max(rRK4 + (h / 6) * (k1 + 2 * k2 + 2 * k3 + k4), 0), 1)
 
     t = Math.round((t + h) * 1000) / 1000
   }
@@ -386,12 +386,12 @@ export function compareMethodsFull(
  */
 export function errorStats(comparison: NumericalComparison[]): ErrorStats {
   const eulerErrors = comparison.map(r => r.errorEuler)
-  const rk4Errors   = comparison.map(r => r.errorRK4)
+  const rk4Errors = comparison.map(r => r.errorRK4)
 
   function stats(errs: number[]) {
-    const max  = Math.max(...errs)
+    const max = Math.max(...errs)
     const mean = errs.reduce((a, b) => a + b, 0) / errs.length
-    const rmse = Math.sqrt(errs.reduce((a, b) => a + b**2, 0) / errs.length)
+    const rmse = Math.sqrt(errs.reduce((a, b) => a + b ** 2, 0) / errs.length)
     return { maxError: max, meanError: mean, rmse }
   }
 
@@ -415,7 +415,7 @@ export function buildWeightMatrix(zones: Zone[], k: number = 0.5): number[][] {
       if (zi.id === zj.id) return 0
       const dlat = zi.lat - zj.lat
       const dlng = zi.lng - zj.lng
-      const distKm = Math.sqrt(dlat**2 + dlng**2) * 111
+      const distKm = Math.sqrt(dlat ** 2 + dlng ** 2) * 111
       return Math.exp(-distKm * k)
     })
   )
@@ -467,12 +467,12 @@ export function solveSystemRK4(
 
     // RK4 vectorial
     const k1 = derivatives(t, R)
-    const k2 = derivatives(t + h/2, R.map((r, i) => r + h/2 * k1[i]))
-    const k3 = derivatives(t + h/2, R.map((r, i) => r + h/2 * k2[i]))
-    const k4 = derivatives(t + h,   R.map((r, i) => r + h   * k3[i]))
+    const k2 = derivatives(t + h / 2, R.map((r, i) => r + h / 2 * k1[i]))
+    const k3 = derivatives(t + h / 2, R.map((r, i) => r + h / 2 * k2[i]))
+    const k4 = derivatives(t + h, R.map((r, i) => r + h * k3[i]))
 
     R = R.map((r, i) =>
-      Math.min(Math.max(r + (h/6)*(k1[i]+2*k2[i]+2*k3[i]+k4[i]), 0), 1)
+      Math.min(Math.max(r + (h / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]), 0), 1)
     )
     t = Math.round((t + h) * 1000) / 1000
   }
@@ -504,8 +504,8 @@ export function generatePredictions(
 
     const zoneForSolve: Zone = { ...zone, R0 }
 
-    const current = solveAnalytic(zoneForSolve, 0,  beta)
-    const risk6h  = solveAnalytic(zoneForSolve, 6,  beta)
+    const current = solveAnalytic(zoneForSolve, 0, beta)
+    const risk6h = solveAnalytic(zoneForSolve, 6, beta)
     const risk12h = solveAnalytic(zoneForSolve, 12, beta)
     const risk24h = solveAnalytic(zoneForSolve, 24, beta)
     const risk48h = solveAnalytic(zoneForSolve, 48, beta)
@@ -514,7 +514,7 @@ export function generatePredictions(
     const rIn3h = solveAnalytic(zoneForSolve, 3, beta)
     const trend: 'rising' | 'stable' | 'falling' =
       rIn3h > current + 0.05 ? 'rising' :
-      rIn3h < current - 0.05 ? 'falling' : 'stable'
+        rIn3h < current - 0.05 ? 'falling' : 'stable'
 
     // ¿Cuántas horas hasta nivel crítico? — búsqueda binaria
     let hoursToHigh: number | null = null
@@ -567,22 +567,22 @@ export function buildComparisonTable(
 ): ComparisonPoint[] {
   const checkpoints = [1, 3, 6, 12, 24, 48].filter(t => t <= tMax)
   return checkpoints.map(t => {
-    const analytic  = solveAnalytic(zone, t, beta)
+    const analytic = solveAnalytic(zone, t, beta)
     const eulerData = solveEuler(zone, t, beta, 0.1)
-    const rk4Data   = solveRK4(zone, t, beta, 0.1)
-    const eulerVal  = eulerData[eulerData.length - 1]?.euler  ?? analytic
-    const rk4Val    = rk4Data[rk4Data.length - 1]?.euler      ?? analytic
+    const rk4Data = solveRK4(zone, t, beta, 0.1)
+    const eulerVal = eulerData[eulerData.length - 1]?.euler ?? analytic
+    const rk4Val = rk4Data[rk4Data.length - 1]?.euler ?? analytic
 
     const errEuler = analytic > 0.001 ? Math.abs(analytic - eulerVal) / analytic * 100 : 0
-    const errRK4   = analytic > 0.001 ? Math.abs(analytic - rk4Val)   / analytic * 100 : 0
+    const errRK4 = analytic > 0.001 ? Math.abs(analytic - rk4Val) / analytic * 100 : 0
 
     return {
       t: `${t}h`,
-      analytic:  parseFloat((analytic  * 100).toFixed(3)),
-      euler:     parseFloat((eulerVal  * 100).toFixed(3)),
-      error:     parseFloat(errEuler.toFixed(4)),
-      rk4:       parseFloat((rk4Val   * 100).toFixed(3)),
-      errorRK4:  parseFloat(errRK4.toFixed(6))
+      analytic: parseFloat((analytic * 100).toFixed(3)),
+      euler: parseFloat((eulerVal * 100).toFixed(3)),
+      error: parseFloat(errEuler.toFixed(4)),
+      rk4: parseFloat((rk4Val * 100).toFixed(3)),
+      errorRK4: parseFloat(errRK4.toFixed(6))
     }
   })
 }
@@ -598,7 +598,7 @@ export function propagateRisk(zones: Zone[], alpha: number, deltaT: number): Zon
       if (other.id === zone.id) continue
       const dlat = zone.lat - other.lat
       const dlng = zone.lng - other.lng
-      const dist = Math.sqrt(dlat**2 + dlng**2) * 111
+      const dist = Math.sqrt(dlat ** 2 + dlng ** 2) * 111
       const weight = Math.exp(-dist * 0.5)
       externalRisk += alpha * other.R0 * weight
     }

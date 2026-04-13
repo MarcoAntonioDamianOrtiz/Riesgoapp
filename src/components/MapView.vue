@@ -224,7 +224,7 @@ function removeRiskZones() {
     if (map.getLayer('inegi-line')) map.removeLayer('inegi-line')
     if (map.getSource('inegi-zonas')) map.removeSource('inegi-zonas')
     riskLayersAdded.value = false
-  } catch (e) {}
+  } catch (e) { }
 }
 
 // ─── Lifecycle ───────────────────────────────────────────────────────────────

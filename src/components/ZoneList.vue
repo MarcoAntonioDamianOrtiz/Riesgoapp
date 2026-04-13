@@ -25,21 +25,13 @@ function badgeLabel(risk: number) {
 
 <template>
   <div class="space-y-1.5">
-    <button
-      v-for="zone in zones"
-      :key="zone.id"
-      @click="emit('select', zone.id)"
-      class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-left transition-all text-sm"
-      :class="zone.id === selectedZoneId
+    <button v-for="zone in zones" :key="zone.id" @click="emit('select', zone.id)"
+      class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-left transition-all text-sm" :class="zone.id === selectedZoneId
         ? 'bg-blue-50 border border-blue-200 shadow-sm'
-        : 'hover:bg-slate-50 border border-transparent'"
-    >
+        : 'hover:bg-slate-50 border border-transparent'">
       <div class="flex items-center gap-2.5 min-w-0">
         <!-- Indicador de color -->
-        <div
-          class="w-3 h-3 rounded-full flex-shrink-0"
-          :style="{ backgroundColor: zone.color }"
-        ></div>
+        <div class="w-3 h-3 rounded-full flex-shrink-0" :style="{ backgroundColor: zone.color }"></div>
         <span class="truncate font-medium text-slate-700">{{ zone.name }}</span>
       </div>
 
