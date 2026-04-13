@@ -1,0 +1,16 @@
+import { createApp } from 'vue'
+import { createRouter, createWebHistory } from 'vue-router'
+import App from './App.vue'
+import SimulatorView from './views/SimulatorView.vue'
+import TheoryView from './views/TheoryView.vue'
+import './style.css'
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    { path: '/', component: SimulatorView },
+    { path: '/teoria', component: TheoryView }
+  ]
+})
+
+createApp(App).use(router).mount('#app')
