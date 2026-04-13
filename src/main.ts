@@ -2,7 +2,7 @@ import { createApp } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
 import SimulatorView from './views/SimulatorView.vue'
-import TheoryView from './views/TheoryView.vue'
+import TheoryView from './views/AnalyticsView.vue'
 import './style.css'
 
 const router = createRouter({
