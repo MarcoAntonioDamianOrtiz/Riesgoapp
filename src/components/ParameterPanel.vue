@@ -3,6 +3,7 @@ import type { SimulationParams } from '@/types'
 
 const props = defineProps<{
   params: SimulationParams
+  showBeta?: boolean   // true = mostrar slider de β (modo manual); false = β auto
 }>()
 
 const emit = defineEmits<{
@@ -19,10 +20,11 @@ function update(key: keyof SimulationParams, raw: string) {
 
 <template>
   <div class="space-y-4">
-    <!-- β — tasa de disipación -->
-    <div>
+
+    <!-- β manual — solo si showBeta = true -->
+    <div v-if="showBeta">
       <div class="flex justify-between items-center mb-1">
-        <label class="text-xs font-semibold text-slate-500">β (disipación)</label>
+        <label class="text-xs font-semibold text-slate-500">β (disipación manual)</label>
         <span class="text-xs font-mono font-semibold text-blue-700">{{ params.beta.toFixed(2) }}</span>
       </div>
       <input type="range" min="1" max="20" step="1"
@@ -32,6 +34,15 @@ function update(key: keyof SimulationParams, raw: string) {
       <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
         <span>0.01 (lento)</span><span>0.20 (rápido)</span>
       </div>
+    </div>
+
+    <!-- Nota cuando β es automático -->
+    <div v-else class="p-2 bg-emerald-50 border border-emerald-200 rounded-lg">
+      <p class="text-[10px] text-emerald-700 font-semibold mb-0.5">β estimado automáticamente</p>
+      <p class="text-[10px] text-emerald-600">
+        El sistema calcula β por zona usando regresión lineal sobre ln(R) vs t.
+        Activa modo manual para sobreescribirlo.
+      </p>
     </div>
 
     <!-- α — propagación espacial -->
@@ -64,10 +75,10 @@ function update(key: keyof SimulationParams, raw: string) {
       </div>
     </div>
 
-    <!-- Paso Euler -->
+    <!-- Paso numérico -->
     <div>
       <div class="flex justify-between items-center mb-1">
-        <label class="text-xs font-semibold text-slate-500">Paso Euler (h)</label>
+        <label class="text-xs font-semibold text-slate-500">Paso numérico (h)</label>
         <span class="text-xs font-mono font-semibold text-blue-700">{{ params.stepH }}</span>
       </div>
       <select
@@ -80,5 +91,6 @@ function update(key: keyof SimulationParams, raw: string) {
         <option value="0.01">0.01 (muy fino)</option>
       </select>
     </div>
+
   </div>
 </template>
